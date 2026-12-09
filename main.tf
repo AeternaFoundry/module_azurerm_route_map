@@ -34,5 +34,15 @@ resource "azurerm_route_map" "route_maps" {
       next_step_if_matched = rule.value.next_step_if_matched
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 

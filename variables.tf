@@ -65,6 +65,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.route_maps : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.virtual_hub_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.route_maps : (
         v.rule == null || alltrue([for item in v.rule : (length(item.name) > 0)])
       )
     ])
@@ -100,7 +108,7 @@ EOT
         v.rule == null || alltrue([for item in v.rule : (item.action == null || alltrue([for item in item.action : (contains(["Add", "Drop", "Remove", "Replace", "Unknown"], item.type))]))])
       )
     ])
-    error_message = "must be one of: Add, Drop, Remove, Replace, Unknown"
+    error_message = "must be one of: \"Add\", \"Drop\", \"Remove\", \"Replace\", \"Unknown\""
   }
   validation {
     condition = alltrue([
@@ -108,7 +116,7 @@ EOT
         v.rule == null || alltrue([for item in v.rule : (item.match_criterion == null || alltrue([for item in item.match_criterion : (contains(["Contains", "Equals", "NotContains", "NotEquals", "Unknown"], item.match_condition))]))])
       )
     ])
-    error_message = "must be one of: Contains, Equals, NotContains, NotEquals, Unknown"
+    error_message = "must be one of: \"Contains\", \"Equals\", \"NotContains\", \"NotEquals\", \"Unknown\""
   }
   validation {
     condition = alltrue([
@@ -140,8 +148,7 @@ EOT
         v.rule == null || alltrue([for item in v.rule : (item.next_step_if_matched == null || (contains(["Continue", "Terminate", "Unknown"], item.next_step_if_matched)))])
       )
     ])
-    error_message = "must be one of: Continue, Terminate, Unknown"
+    error_message = "must be one of: \"Continue\", \"Terminate\", \"Unknown\""
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
